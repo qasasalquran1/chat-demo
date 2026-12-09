@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>دردشة</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:#0e1116;color:#e9eef4;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Naskh Arabic","Noto Sans Arabic",sans-serif;font-size:16px}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  button{font-family:inherit;font-size:16px;border:0;border-radius:12px;padding:13px 16px;background:#1d2733;color:#e9eef4;cursor:pointer}
+  button:active{opacity:.75}
+  button.primary{background:#22b07d;color:#04140d;font-weight:700}
+  button.ghost{background:transparent;border:1px solid #2b3947}
+  input,textarea{font-family:inherit;font-size:16px;width:100%;padding:13px 14px;border-radius:12px;border:1px solid #2b3947;background:#141b23;color:#e9eef4;outline:none}
+  input:focus{border-color:#22b07d}
+  .screen{display:none;flex:1;min-height:0;flex-direction:column}
+  .screen.on{display:flex}
+  #auth{padding:28px 20px;justify-content:center;gap:12px}
+  .brand{font-size:34px;font-weight:800;letter-spacing:-.5px;text-align:center;color:#fff}
+  .brand span{color:#22b07d}
+  .sub{text-align:center;color:#8fa0b3;font-size:14px;margin:0 0 10px;line-height:1.6}
+  .err{color:#ff8a7a;font-size:14px;min-height:18px;text-align:center}
+  details.srv{color:#8fa0b3;font-size:14px;margin-top:6px}
+  details.srv summary{cursor:pointer;padding:6px 0}
+  details.srv .row{display:flex;gap:8px;margin-top:6px}
+  details.srv input{font-size:13px;direction:ltr;text-align:left}
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#141b23;border-bottom:1px solid #1e2833;flex:0 0 auto}
+  header .title{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header .mini{font-size:13px;padding:8px 12px;border-radius:10px}
+  #list{background:#0e1116}
+  .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
+  .row-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #161d25}
+  .row-item:active{background:#141b23}
+  .av{width:44px;height:44px;border-radius:50%;background:#22303f;display:flex;align-items:center;justify-content:center;font-weight:700;color:#9fd9c2;flex:0 0 auto}
+  .av.grp{background:#2a2340;color:#c8b6ff}
+  .meta{flex:1;min-width:0}
+  .meta .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta .m{font-size:13px;color:#8fa0b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .pad{padding:14px 16px 6px;color:#8fa0b3;font-size:13px;font-weight:600}
+  .newbar{padding:12px 16px;display:flex;gap:8px}
+  #msgs{padding:12px;display:flex;flex-direction:column;gap:8px}
+  .b{max-width:78%;padding:9px 12px;border-radius:16px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap}
+  .b.me{align-self:flex-start;background:#1f6f52;border-bottom-left-radius:6px}
+  .b.them{align-self:flex-end;background:#1d2733;border-bottom-right-radius:6px}
+  .b .who{font-size:12px;color:#9fd9c2;margin-bottom:3px;font-weight:600}
+  .b .t{font-size:11px;color:#a8b7c7;text-align:left;margin-top:4px;direction:ltr}
+  .b img{max-width:100%;border-radius:10px;display:block;margin-bottom:4px}
+  .composer{display:flex;gap:8px;padding:10px 12px;background:#141b23;border-top:1px solid #1e2833;flex:0 0 auto;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .composer input{flex:1}
+  .composer button{padding:12px 14px;flex:0 0 auto}
+  .empty{color:#66788c;text-align:center;padding:26px 16px;font-size:14px}
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:20}
+  #modal.on{display:flex}
+  .sheet{background:#141b23;width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:85vh}
+  .sheet h3{margin:0 0 4px;font-size:18px}
+  .pick{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #1e2833}
+  .pick input{width:20px;height:20px;flex:0 0 auto}
+</style>
+</head>
+<body>
+
+<section id="auth" class="screen on">
+  <div class="brand">دردش<span>ة</span></div>
+  <p class="sub">نسخة تجريبية أولى — سجّل حساب وجرّب من حسابين على جهازين</p>
+  <div id="srv-banner" style="display:none;background:#3a1f22;color:#ffc2b8;border:1px solid #6b2f2f;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6">
+    السيرفر مش متاح دلوقتي. اتأكد من النت، أو غيّر عنوان السيرفر من تحت.
+    <button id="btn-open-srv" class="ghost" style="margin-top:8px;width:100%;font-size:14px;padding:9px">تغيير عنوان السيرفر</button>
+  </div>
+  <input id="a-user" placeholder="اسم المستخدم (حروف إنجليزي وأرقام)" autocapitalize="none" autocorrect="off" dir="ltr">
+  <input id="a-pass" type="password" placeholder="كلمة السر" dir="ltr">
+  <input id="a-name" placeholder="الاسم الظاهر (اختياري)">
+  <button id="btn-signup" class="primary">إنشاء حساب</button>
+  <button id="btn-login" class="ghost">تسجيل الدخول</button>
+  <div class="err" id="auth-err"></div>
+  <details class="srv"><summary>عنوان السيرفر</summary>
+    <div class="row"><input id="a-srv" dir="ltr"><button id="btn-save-srv" class="ghost">حفظ</button></div>
+  </details>
+</section>
+
+<section id="list" class="screen">
+  <header>
+    <div class="title">دردشة</div>
+    <button id="btn-refresh" class="mini ghost">تحديث</button>
+    <button id="btn-logout" class="mini ghost">خروج</button>
+  </header>
+  <div class="newbar"><button id="btn-newgroup" class="primary" style="flex:1">+ مجموعة جديدة</button></div>
+  <div class="scroll" id="list-scroll">
+    <div class="pad">المحادثات</div>
+    <div id="convs"><div class="empty">لسه مفيش محادثات</div></div>
+    <div class="pad">أشخاص</div>
+    <div id="people"><div class="empty">مفيش مستخدمين تانيين لسه</div></div>
+  </div>
+</section>
+
+<section id="chat" class="screen">
+  <header>
+    <button id="btn-back" class="mini ghost">رجوع</button>
+    <div class="title" id="chat-name"></div>
+  </header>
+  <div class="scroll" id="msgs"></div>
+  <div class="composer">
+    <button id="btn-img" title="صورة">صورة</button>
+    <input id="msg" placeholder="اكتب رسالة">
+    <button id="btn-send" class="primary">إرسال</button>
+  </div>
+  <input type="file" id="file" accept="image/*" style="display:none">
+</section>
+
+<div id="modal">
+  <div class="sheet">
+    <h3>مجموعة جديدة</h3>
+    <input id="g-name" placeholder="اسم المجموعة">
+    <div id="g-people" style="overflow-y:auto;max-height:45vh"></div>
+    <div style="display:flex;gap:8px">
+      <button id="g-cancel" class="ghost" style="flex:1">إلغاء</button>
+      <button id="g-create" class="primary" style="flex:2">إنشاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.DEFAULT_SERVER = "PLACEHOLDER_SERVER";
+window.CONFIG_URL = "https://ntfy.sh/chatdemo-adam-7k3q9z/json?poll=1&since=all";
+const LS = { tok:'chat_token', srv:'chat_server' };
+let SERVER = localStorage.getItem(LS.srv) || (window.DEFAULT_SERVER && window.DEFAULT_SERVER.indexOf('http')===0 ? window.DEFAULT_SERVER : location.origin);
+let token = localStorage.getItem(LS.tok) || '';
+let me = null, convs = [], people = [], current = null, ws = null, pollTimer = null;
+
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id===id)); };
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const time = ts => { const d=new Date(ts); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); };
+
+async function api(path, opts={}) {
+  const res = await fetch(SERVER + path, {
+    method: opts.method || 'GET',
+    headers: { 'Content-Type':'application/json', 'x-token': token },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  let data = {};
+  try { data = await res.json(); } catch(e) {}
+  if (!res.ok) throw new Error(data.error || ('خطأ ' + res.status));
+  return data;
+}
+
+function err(msg) { $('auth-err').textContent = msg || ''; }
+
+async function signup() {
+  err('');
+  try {
+    const d = await api('/api/signup', { method:'POST', body:{ username:$('a-user').value, password:$('a-pass').value, name:$('a-name').value } });
+    token = d.token; localStorage.setItem(LS.tok, token); me = d.user;
+    await enter();
+  } catch(e) { err(e.message); }
+}
+async function login() {
+  err('');
+  try {
+    const d = await api('/api/login', { method:'POST', body:{ username:$('a-user').value, password:$('a-pass').value } });
+    token = d.token; localStorage.setItem(LS.tok, token); me = d.user;
+    await enter();
+  } catch(e) { err(e.message); }
+}
+function logout() {
+  localStorage.removeItem(LS.tok); token=''; me=null; convs=[]; people=[];
+  if (ws) { try{ws.close();}catch(e){} ws=null; }
+  show('auth');
+}
+
+async function enter() {
+  show('list');
+  await refreshList();
+  connectWS();
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(function () {
+    if (token && document.getElementById('list').classList.contains('on')) refreshList();
+  }, 5000);
+}
+
+async function refreshList() {
+  try {
+    const [c, u] = await Promise.all([api('/api/convs'), api('/api/users')]);
+    convs = c.convs; people = u.users;
+    renderList();
+  } catch(e) {
+    if (String(e.message).indexOf('401') >= 0) logout();
+  }
+}
+
+function renderList() {
+  const cv = $('convs');
+  if (!convs.length) cv.innerHTML = '<div class="empty">لسه مفيش محادثات — اختار شخص من تحت</div>';
+  else cv.innerHTML = convs.map(c => {
+    const initial = (c.title || '?').trim().charAt(0);
+    const last = c.last ? (c.last.text || '') : 'ابدأ المحادثة';
+    return '<div class="row-item" data-conv="'+c.id+'">' +
+      '<div class="av'+(c.type==='group'?' grp':'')+'">'+esc(initial)+'</div>' +
+      '<div class="meta"><div class="n">'+esc(c.title)+'</div><div class="m">'+esc(last)+'</div></div>' +
+      (c.last ? '<div class="m" style="font-size:12px;color:#66788c">'+time(c.last.ts)+'</div>' : '') +
+      '</div>';
+  }).join('');
+  cv.querySelectorAll('[data-conv]').forEach(el => el.onclick = () => openConv(convs.find(c => c.id === el.dataset.conv)));
+
+  const pp = $('people');
+  if (!people.length) pp.innerHTML = '<div class="empty">مفيش مستخدمين تانيين لسه — سجّل حساب تاني من جهاز تاني</div>';
+  else pp.innerHTML = people.map(u =>
+    '<div class="row-item" data-user="'+u.id+'">' +
+    '<div class="av">'+esc((u.name||u.username).charAt(0))+'</div>' +
+    '<div class="meta"><div class="n">'+esc(u.name || u.username)+'</div><div class="m" dir="ltr">@'+esc(u.username)+'</div></div>' +
+    '<div style="color:#66788c">›</div></div>').join('');
+  pp.querySelectorAll('[data-user]').forEach(el => el.onclick = () => startDM(el.dataset.user));
+}
+
+async function startDM(userId) {
+  try { const d = await api('/api/dm', { method:'POST', body:{ userId } }); await refreshList(); openConv(d.conv); }
+  catch(e) { alert(e.message); }
+}
+
+async function openConv(conv) {
+  if (!conv) return;
+  current = conv;
+  $('chat-name').textContent = conv.title + (conv.type==='group' ? ' · '+conv.members.length+' أعضاء' : '');
+  show('chat');
+  $('msgs').innerHTML = '<div class="empty">جاري التحميل…</div>';
+  try {
+    const d = await api('/api/messages?convId=' + encodeURIComponent(conv.id));
+    $('msgs').innerHTML = '';
+    d.messages.forEach(m => addMsg(m, false));
+    scrollBottom();
+  } catch(e) { $('msgs').innerHTML = '<div class="empty">'+esc(e.message)+'</div>'; }
+}
+
+function addMsg(m, scroll=true) {
+  if ($('msgs').querySelector('[data-id="'+m.id+'"]')) return;
+  const box = document.createElement('div');
+  box.className = 'b ' + (m.from === me.id ? 'me' : 'them');
+  box.dataset.id = m.id;
+  let html = '';
+  if (current && current.type === 'group' && m.from !== me.id) html += '<div class="who">'+esc(m.fromName||'')+'</div>';
+  if (m.imageUrl) html += '<img src="'+SERVER+m.imageUrl+'" alt="">';
+  if (m.text) html += esc(m.text);
+  html += '<div class="t">'+time(m.ts)+'</div>';
+  box.innerHTML = html;
+  $('msgs').appendChild(box);
+  if (scroll) scrollBottom();
+}
+function scrollBottom() { const s = $('msgs').parentElement; s.scrollTop = s.scrollHeight; }
+
+async function send() {
+  const text = $('msg').value.trim();
+  if (!text || !current) return;
+  $('msg').value = '';
+  try {
+    const d = await api('/api/messages', { method:'POST', body:{ convId: current.id, text } });
+    addMsg(d.message);
+    refreshList();
+  } catch(e) { alert(e.message); }
+}
+
+function shrink(file, max, q) {
+  return new Promise(res => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', q));
+      };
+      img.onerror = () => res(null);
+      img.src = reader.result;
+    };
+    reader.onerror = () => res(null);
+    reader.readAsDataURL(file);
+  });
+}
+
+async function sendImage(file) {
+  if (!file || !current) return;
+  const dataUrl = await shrink(file, 1280, 0.82);
+  if (!dataUrl) { alert('مش عارف أقرا الصورة دي'); return; }
+  try {
+    const d = await api('/api/messages', { method:'POST', body:{ convId: current.id, image: dataUrl } });
+    addMsg(d.message);
+    refreshList();
+  } catch(e) { alert(e.message); }
+}
+
+function connectWS() {
+  if (ws) { try{ws.close();}catch(e){} }
+  const base = SERVER.replace(/^http/, 'ws');
+  try { ws = new WebSocket(base + '/ws?token=' + encodeURIComponent(token)); } catch(e) { return; }
+  ws.onmessage = ev => {
+    let d = {}; try { d = JSON.parse(ev.data); } catch(e) { return; }
+    if (d.type === 'message') {
+      if (current && d.message.convId === current.id) addMsg(d.message);
+      refreshList();
+    }
+    if (d.type === 'conv-updated') refreshList();
+  };
+  ws.onclose = () => { ws = null; setTimeout(() => { if (token) connectWS(); }, 3000); };
+}
+
+function openGroup() {
+  if (!people.length) { alert('محتاج مستخدم تاني مسجّل الأول'); return; }
+  $('g-name').value = '';
+  $('g-people').innerHTML = people.map(u =>
+    '<label class="pick"><input type="checkbox" value="'+u.id+'"><span>'+esc(u.name||u.username)+
+    ' <span style="color:#66788c;font-size:13px" dir="ltr">@'+esc(u.username)+'</span></span></label>').join('');
+  $('modal').classList.add('on');
+}
+async function createGroup() {
+  const name = $('g-name').value.trim();
+  const memberIds = Array.from($('g-people').querySelectorAll('input:checked')).map(i => i.value);
+  if (!name) { alert('اكتب اسم المجموعة'); return; }
+  try {
+    const d = await api('/api/groups', { method:'POST', body:{ name, memberIds } });
+    $('modal').classList.remove('on');
+    await refreshList(); openConv(d.conv);
+  } catch(e) { alert(e.message); }
+}
+
+$('btn-signup').onclick = signup;
+$('btn-login').onclick = login;
+$('btn-logout').onclick = logout;
+$('btn-refresh').onclick = refreshList;
+$('btn-newgroup').onclick = openGroup;
+$('g-cancel').onclick = () => $('modal').classList.remove('on');
+$('g-create').onclick = createGroup;
+$('btn-back').onclick = () => { current = null; show('list'); refreshList(); };
+$('btn-send').onclick = send;
+$('msg').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+$('btn-img').onclick = () => $('file').click();
+$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) sendImage(f); };
+$('a-srv').value = SERVER;
+$('btn-open-srv').onclick = () => {
+  const d = document.querySelector('details.srv');
+  d.open = true; d.scrollIntoView({ block: 'center' }); $('a-srv').focus();
+};
+$('btn-save-srv').onclick = () => {
+  let v = $('a-srv').value.trim().replace(/\/+$/, '');
+  if (v && v.indexOf('http') !== 0) v = 'https://' + v;
+  if (v) { localStorage.setItem(LS.srv, v); SERVER = v; err('تم حفظ عنوان السيرفر'); checkServer(); }
+};
+
+async function resolveServer() {
+  if (localStorage.getItem(LS.srv)) return;   // عنوان اختاره المستخدم بنفسه هو الأولوية
+  try {
+    const r = await fetch(window.CONFIG_URL, { cache: 'no-store' });
+    if (!r.ok) return;
+    const text = await r.text();
+    let candidate = null;
+    text.split('\n').forEach(function (line) {
+      if (!line.trim()) return;
+      try {
+        const o = JSON.parse(line);
+        if (o && typeof o.message === 'string' && o.message.indexOf('http') === 0) candidate = o.message.trim();
+      } catch (e) {}
+    });
+    if (!candidate || candidate === SERVER) return;
+    const ok = await fetch(candidate + '/health', { cache: 'no-store' }).then(function (x) { return x.ok; }).catch(function () { return false; });
+    if (ok) { SERVER = candidate; document.getElementById('a-srv').value = SERVER; }
+  } catch (e) {}
+}
+
+async function checkServer() {
+  try {
+    const r = await fetch(SERVER + '/health', { cache: 'no-store' });
+    if (!r.ok) throw new Error('bad');
+    document.getElementById('srv-banner').style.display = 'none';
+    return true;
+  } catch (e) {
+    document.getElementById('srv-banner').style.display = 'block';
+    return false;
+  }
+}
+
+(async function boot() {
+  await resolveServer();
+  checkServer();
+  if (!token) { show('auth'); return; }
+  try { const d = await api('/api/me'); me = d.user; await enter(); }
+  catch(e) { logout(); }
+})();
+</script>
+</body>
+</html>
